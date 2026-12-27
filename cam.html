@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src 'self' blob: mediastream:; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://phonecam.gim135587.workers.dev wss://phonecam.gim135587.workers.dev; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>카메라로 쓰기 · 폰 IP카메라</title>
+<style>*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:#14171c}body{color:#f3f4f6;font:16px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all;max-width:720px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}button,a{cursor:pointer}:focus-visible{outline:3px solid #f5c542;outline-offset:2px}a{color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px}header h1{font-size:19px;flex:1}.back{text-decoration:none;color:#b3bac5;padding:8px 0}
+#st{font-size:14px;color:#b3bac5;display:flex;gap:7px;align-items:center}#st i{width:9px;height:9px;border-radius:50%;background:#6b7482}#st.on{color:#fff}#st.on i{background:#ff4b3e}
+main{padding:18px}h2{font-size:18px;margin-bottom:4px}.step{margin-bottom:28px}.step>p,.note{color:#b3bac5;margin-bottom:12px}
+.sub{display:block;background:#2a303a;border:0;border-radius:10px;min-height:46px;padding:8px 16px;margin-top:12px;width:100%}.sub:hover{background:#363e4a}
+.warn{border-radius:12px;background:#3a2a22;color:#ffd9c4;padding:14px;margin-bottom:20px}.warn .sub{background:#5a3f32;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;border-bottom:1px solid #2a303a}.row span{color:#b3bac5;flex:none}.row b{font-size:17px;text-align:right;word-break:break-all;user-select:text;-webkit-user-select:text}
+.qr{background:#fff;border-radius:12px;width:200px;height:200px;margin:0 auto 14px;padding:8px}.qr svg{width:100%;height:100%;display:block}
+.set{margin-bottom:28px}.set label{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid #2a303a}small{display:block;color:#b3bac5;font-size:14px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:#4a5260;position:relative;flex:none;cursor:pointer}.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw:checked{background:#f5c542}.sw:checked:after{left:25px}
+select{background:#2a303a;border:0;border-radius:10px;height:44px;padding:0 12px}
+.fm{padding:14px 0;display:grid;gap:8px}.fm input,.pin input{background:#232831;border:1px solid #4a5260;border-radius:10px;height:48px;padding:0 14px;width:100%;min-width:0}.fm .sub{margin:0}
+.pin{display:flex;gap:8px;padding:12px 0 4px}.pin button{background:#2a303a;border:0;border-radius:10px;padding:0 16px}.hint{color:#b3bac5;font-size:14px}
+footer{position:sticky;bottom:0;padding:14px 18px 18px;background:#14171c}.go{width:100%;height:58px;border:0;border-radius:14px;background:#f5c542;color:#14171c;font-size:18px;font-weight:700}.go.stop{background:#ff4b3e}
+
+#pv{position:relative;background:#000;height:min(72vw,46vh);display:grid;place-items:center;color:#b3bac5;text-align:center}#pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#pv p{padding:0 32px;position:relative}
+#pb{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}#pb button{background:#000a;border:0;border-radius:10px;height:44px;padding:0 14px;color:#fff}#pb button[aria-pressed=true]{background:#f5c542;color:#14171c}
+</style></head><body>
+<header><a class="back" href="/">← 처음</a><h1>카메라로 쓰기</h1><div id="st"><i></i><span id="stt">꺼짐</span></div></header>
+<div id="pv"><video id="vid" muted playsinline autoplay></video><p id="ph">방송을 켜면 카메라 화면이 여기에 나옵니다.</p><div id="pb" hidden><button id="flip">앞뒤 전환</button><button id="torch" aria-pressed="false" hidden>손전등</button></div></div>
+<main><div class="warn" id="warn" hidden><div id="wt"></div><button class="sub" id="wb" hidden></button></div>
+<p class="note">이 화면을 열어 둔 동안만 방송됩니다. 화면을 끄거나 다른 앱으로 가면 멈춥니다.</p>
+<div id="share" class="step" hidden><h2>어디서든 링크로 보기</h2><p id="p2"></p><div class="qr" id="qr"></div>
+<div class="row"><span>링크</span><b id="ad"></b></div><div class="row"><span>카메라 비밀번호</span><b id="pc"></b></div>
+<button class="sub" id="sh">링크 보내기</button><button class="sub" id="cp">링크 복사</button><button class="sub" id="nl">링크 새로 만들기</button></div>
+<section class="set"><h2>설정</h2>
+<label><span>화질</span><select id="q" aria-label="화질"><option value="low">낮음</option><option value="mid">보통</option><option value="high">높음</option></select></label>
+<div class="pin"><input id="pin" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="카메라 비밀번호"><button id="ps">바꾸기</button></div><p class="hint" id="pm">카메라 비밀번호 · 영문이나 숫자 4~20자</p>
+<label><span>링크에 비밀번호 넣기<small>켜면 링크만 열어도 바로 보입니다</small></span><input type="checkbox" class="sw" id="linkPin"></label>
+<label><span>화면 켜진 채로 두기<small>방송하는 동안 화면이 꺼지지 않게 합니다</small></span><input type="checkbox" class="sw" id="awake"></label>
+</section></main>
+<footer><button class="go" id="go">카메라 방송 켜기</button></footer>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script>
+const API=window.PHONECAM_API||(/\.workers\.dev$|^127\.0\.0\.1|^localhost/.test(location.host)?location.host:'phonecam.gim135587.workers.dev'),SEC=!/^127\.0\.0\.1|^localhost/.test(API);
+const $=i=>document.getElementById(i);
+const LS={get(k,d){try{const v=localStorage.getItem('pc_'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('pc_'+k,v)}catch(e){}}};
+function rnd(n){const a='abcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>a[x%36]).join('')}
+function rpin(){const b=new Uint32Array(1);crypto.getRandomValues(b);return String(b[0]%1000000).padStart(6,'0')}
+let key=LS.get('key','');if(!/^[a-z0-9]{32}$/.test(key)){key=rnd(32);LS.set('key',key)}
+let room=LS.get('room','');if(!/^[a-z0-9]{16}$/.test(room)){room=rnd(16);LS.set('room',room)}
+let pin=LS.get('pin','');if(!/^[0-9A-Za-z]{4,20}$/.test(pin)){pin=rpin();LS.set('pin',pin)}
+const SIZES={low:[640,480],mid:[1280,720],high:[1920,1080]};
+const S={facing:LS.get('facing','environment'),quality:LS.get('quality','mid'),gray:false,turn:0,torch:false,torchOk:false,zoom:0,zoomOk:false,zmin:1,zmax:1,battery:0,linkPin:LS.get('linkPin','1')=='1',awake:LS.get('awake','1')=='1'};
+if(!SIZES[S.quality])S.quality='mid';
+let stream=null,track=null,ws=null,on=false,wsOk=false,viewers=0,inflight=0,tries=0,timer=null,lastState='',wake=null,camError='',relayError='',sending=false,lastSend=0,busy=false;
+const cv=document.createElement('canvas'),cx=cv.getContext('2d'),hasFilter='filter' in cx;const Q={};
+function enc(p){const k='phonecam-view';let s='';for(let i=0;i<p.length;i++)s+=String.fromCharCode(p.charCodeAt(i)^k.charCodeAt(i%k.length));return 'k.'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function link(){return location.origin+'/c/'+room+(S.linkPin?'#'+enc(pin):'')}
+function qr(id,t){if(typeof qrcode!='function'){$(id).hidden=true;return}if(Q[id]===t)return;Q[id]=t;const q=qrcode(0,'M');q.addData(t,'Byte');q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}
+function txt(i,t){if($(i).textContent!==t)$(i).textContent=t}
+async function openCam(){
+ busy=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;track=null}
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camError='이 브라우저에서는 카메라를 쓸 수 없습니다. 크롬이나 삼성 인터넷으로 열어 주세요.';busy=false;return false}
+ const [w,h]=SIZES[S.quality];
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:S.facing},width:{ideal:w},height:{ideal:h}}})}
+ catch(e){busy=false;camError=e.name=='NotAllowedError'?'카메라 권한이 막혀 있습니다. 주소창 옆 자물쇠 아이콘을 눌러 카메라를 허용한 뒤 다시 눌러 주세요.':e.name=='NotFoundError'?'이 기기에서 카메라를 찾지 못했습니다.':e.name=='NotReadableError'?'다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 다시 눌러 주세요.';return false}
+ track=stream.getVideoTracks()[0];$('vid').srcObject=stream;camError='';S.torch=false;
+ const c=track.getCapabilities?track.getCapabilities():{};S.torchOk=!!c.torch;S.zoomOk=!!c.zoom;if(c.zoom){S.zmin=c.zoom.min;S.zmax=c.zoom.max}
+ track.onended=()=>{if(on&&!busy){camError='카메라가 꺼졌습니다. 다시 켜고 있습니다.';paint();setTimeout(()=>{if(on)openCam().then(paint)},1500)}};
+ applyZoom();busy=false;lastState='';return true}
+function applyZoom(){if(S.zoomOk&&track)track.applyConstraints({advanced:[{zoom:S.zmin+(S.zmax-S.zmin)*S.zoom/100}]}).catch(()=>{})}
+function applyTorch(){if(S.torchOk&&track)track.applyConstraints({advanced:[{torch:S.torch}]}).catch(()=>{S.torch=false;paint()})}
+function connect(){clearTimeout(timer);if(!on)return;
+ fetch((SEC?'https://':'http://')+API+'/up/'+room+'?k='+key,{cache:'no-store'}).then(r=>{if(!on)return;
+  if(r.status==401){relayError="이 링크는 다른 기기가 쓰고 있습니다. '링크 새로 만들기'를 눌러 주세요.";paint();return}
+  if(r.status!=426){relayError='서버에 연결할 수 없습니다. 다시 연결하고 있습니다.';again();paint();return}
+  openWs()}).catch(()=>{relayError='인터넷에 연결할 수 없습니다. 다시 연결하고 있습니다.';again();paint()})}
+function openWs(){if(ws){ws.onclose=null;ws.close()}const w=ws=new WebSocket((SEC?'wss://':'ws://')+API+'/up/'+room+'?k='+key);
+ w.onopen=()=>{wsOk=true;relayError='';tries=0;inflight=0;w.send(JSON.stringify({pin}));paint()};
+ w.onmessage=e=>{const m=e.data;if(m=='k'){inflight=Math.max(0,inflight-1);return}if(m=='q'||typeof m!='string')return;let d;try{d=JSON.parse(m)}catch(x){return}
+  if('v' in d){viewers=d.v|0;lastState='';paint()}if(d.s)lastState='';if(Array.isArray(d.c))cmd(String(d.c[0]),String(d.c[1]))};
+ w.onclose=()=>{if(ws!==w)return;wsOk=false;viewers=0;if(on){relayError='연결이 끊겼습니다. 다시 연결하고 있습니다.';again()}paint()}}
+function again(){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*2**tries++))}
+setInterval(()=>{if(ws&&ws.readyState==1)ws.send('p')},25000);
+function cmd(k,v){
+ if(k=='source'&&(v=='back'||v=='front')){S.facing=v=='front'?'user':'environment';LS.set('facing',S.facing);openCam().then(paint)}
+ else if(k=='torch'){S.torch=v=='1';applyTorch()}else if(k=='gray')S.gray=v=='1';else if(k=='turn')S.turn=((parseInt(v)||0)%4+4)%4;
+ else if(k=='quality'&&SIZES[v]){S.quality=v;LS.set('quality',v);openCam().then(paint)}else if(k=='zoom'){S.zoom=Math.max(0,Math.min(100,parseInt(v)||0));applyZoom()}
+ lastState='';paint()}
+function state(){return{source:S.facing=='user'?'front':'back',usb:false,net:false,grid:false,torch:S.torch,torchOk:S.torchOk,gray:S.gray,turn:S.turn,bright:0,brightOk:false,zoom:S.zoom,zoomOk:S.zoomOk,quality:S.quality,camError:camError,viewers:viewers,battery:S.battery}}
+if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{S.battery=Math.round(b.level*100)};u();b.onlevelchange=u}).catch(()=>{});
+setInterval(()=>{if(on&&wsOk&&viewers){const s=JSON.stringify(state());if(s!=lastState){lastState=s;ws.send(JSON.stringify({state:state()}))}}},1000);
+function gray(){const d=cx.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){const y=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;p[i]=p[i+1]=p[i+2]=y}cx.putImageData(d,0,0)}
+function pump(){const v=$('vid');if(!on||!wsOk||!viewers||inflight>=3||sending||!track||!v.videoWidth||document.hidden)return;const now=performance.now();if(now-lastSend<95)return;lastSend=now;sending=true;
+ const vw=v.videoWidth,vh=v.videoHeight,side=S.turn%2==1;cv.width=side?vh:vw;cv.height=side?vw:vh;cx.save();if(hasFilter)cx.filter=S.gray?'grayscale(1)':'none';cx.translate(cv.width/2,cv.height/2);cx.rotate(S.turn*Math.PI/2);cx.drawImage(v,-vw/2,-vh/2,vw,vh);cx.restore();if(S.gray&&!hasFilter)gray();
+ cv.toBlob(b=>{sending=false;if(b&&ws&&ws.readyState==1&&wsOk){ws.send(b);inflight++}},'image/jpeg',0.72)}
+setInterval(pump,40);
+async function lock(){if(!S.awake||!('wakeLock' in navigator)||wake)return;try{wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>{wake=null}}catch(e){}}
+function unlock(){if(wake){wake.release().catch(()=>{});wake=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){lock();if(!track||track.readyState=='ended')openCam().then(paint)}});
+window.addEventListener('beforeunload',e=>{if(on){e.preventDefault();e.returnValue=''}});
+function warn(t,b,f){$('warn').hidden=!t;txt('wt',t||'');$('wb').hidden=!b;$('wb').textContent=b||'';$('wb').onclick=f||null}
+function paint(){const live=on&&wsOk;$('st').className=on?'on':'';txt('stt',!on?'꺼짐':live?(viewers?viewers+'명 보는 중':'방송 중'):'연결 중');
+ txt('go',on?'방송 끄기':'카메라 방송 켜기');$('go').className='go'+(on?' stop':'');$('vid').hidden=!(on&&track);$('ph').hidden=!!(on&&track);$('pb').hidden=!(on&&track);$('torch').hidden=!S.torchOk;$('torch').setAttribute('aria-pressed',S.torch);
+ if(camError)warn(camError);else if(on&&relayError)warn(relayError,/링크 새로/.test(relayError)&&'링크 새로 만들기',newLink);else warn('');
+ $('share').hidden=!live;if(live){const l=link();txt('ad',l.split('#')[0]);txt('pc',pin);qr('qr',l);txt('p2',(S.linkPin?'링크만 열면 비밀번호 없이 바로 보입니다. ':'링크를 열고 비밀번호를 넣으면 보입니다. ')+'아는 사람에게만 보내세요.')}
+ $('q').value=S.quality;$('linkPin').checked=S.linkPin;$('awake').checked=S.awake;if(document.activeElement!==$('pin')&&!$('pin').dataset.d)$('pin').value=pin}
+function newLink(){room=rnd(16);LS.set('room',room);relayError='';tries=0;if(on){wsOk=false;viewers=0;connect()}paint()}
+$('go').onclick=async()=>{if(on){on=false;clearTimeout(timer);if(ws){const w=ws;ws=null;w.close()}wsOk=false;viewers=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;$('vid').srcObject=null;unlock();relayError='';paint();return}
+ on=true;camError='';paint();const ok=await openCam();if(!ok){on=false;paint();return}lock();connect();paint()};
+$('flip').onclick=()=>cmd('source',S.facing=='user'?'back':'front');$('torch').onclick=()=>cmd('torch',S.torch?'0':'1');
+$('q').onchange=()=>{const v=$('q').value;S.quality=v;LS.set('quality',v);if(on)openCam().then(paint)};
+$('linkPin').onchange=()=>{S.linkPin=$('linkPin').checked;LS.set('linkPin',S.linkPin?'1':'0');paint()};
+$('awake').onchange=()=>{S.awake=$('awake').checked;LS.set('awake',S.awake?'1':'0');if(S.awake&&on)lock();else unlock()};
+$('pin').oninput=()=>{$('pin').dataset.d=1};
+$('ps').onclick=()=>{const v=$('pin').value.trim();if(!/^[0-9A-Za-z]{4,20}$/.test(v)){txt('pm','영문이나 숫자로 4~20자를 입력해 주세요.');return}pin=v;LS.set('pin',v);delete $('pin').dataset.d;$('pin').blur();txt('pm','비밀번호를 바꿨습니다. 보던 사람은 새 링크나 비밀번호가 필요합니다.');if(ws&&ws.readyState==1)ws.send(JSON.stringify({pin}));paint()};
+function shareText(){return S.linkPin?'':'비밀번호: '+pin}
+$('sh').onclick=()=>{const l=link();if(navigator.share)navigator.share({title:'폰 IP카메라',text:shareText(),url:l}).catch(()=>{});else copy()};
+function copy(){const t=link()+(S.linkPin?'':'\n비밀번호: '+pin);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{txt('cp','복사했습니다');setTimeout(()=>txt('cp','링크 복사'),2000)}).catch(()=>{window.prompt('아래 링크를 복사하세요',t)})}
+$('cp').onclick=copy;
+let sure=0;$('nl').onclick=()=>{if(Date.now()>sure){sure=Date.now()+4000;txt('nl','한 번 더 누르면 예전 링크는 못 쓰게 됩니다');setTimeout(()=>txt('nl','링크 새로 만들기'),4000);return}sure=0;txt('nl','링크 새로 만들기');newLink()};
+paint();
+</script></body></html>
